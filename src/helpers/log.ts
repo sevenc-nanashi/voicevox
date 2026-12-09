@@ -9,7 +9,7 @@ let electronLogPromise: Promise<Logger> | undefined = undefined;
 
 /**
  * ログ出力用の関数を生成する。
- * ブラウザ環境・Electron環境・Node.js環境で動作する。
+ * ブラウザ環境・Electron環境・TauriのWebView・Node.js環境で動作する。
  */
 export function createLogger(scope: string): Record<LogLevel, LogFunction> {
   return {

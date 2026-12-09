@@ -1,10 +1,19 @@
 <template>
-  <QBar class="bg-background q-pa-none relative-position">
+  <QBar
+    class="bg-background q-pa-none relative-position"
+    data-tauri-drag-region
+  >
     <div
-      v-if="$q.platform.is.mac && !isFullscreen"
+      v-if="$q.platform.is.mac && !isTauri && !isFullscreen"
       class="mac-traffic-light-space"
     ></div>
-    <img v-else src="/icon.png" class="window-logo" alt="application logo" />
+    <img
+      v-else
+      src="/icon.png"
+      class="window-logo"
+      alt="application logo"
+      data-tauri-drag-region
+    />
     <MenuButton
       v-for="(root, index) of menudata"
       :key="index"
@@ -18,11 +27,15 @@
         root.type === 'button' ? (subMenuOpenFlags[index] = false) : undefined
       "
     />
-    <QSpace />
-    <div class="window-title" :class="{ 'text-warning': isMultiEngineOffMode }">
+    <QSpace data-tauri-drag-region />
+    <div
+      class="window-title"
+      :class="{ 'text-warning': isMultiEngineOffMode }"
+      data-tauri-drag-region
+    >
       {{ titleText }}
     </div>
-    <QSpace />
+    <QSpace data-tauri-drag-region />
     <TitleBarEditorSwitcher />
     <TitleBarButtons />
   </QBar>
@@ -38,6 +51,7 @@ import TitleBarButtons from "./TitleBarButtons.vue";
 import TitleBarEditorSwitcher from "./TitleBarEditorSwitcher.vue";
 import { useStore } from "@/store";
 import { getAppInfos } from "@/domain/appInfo";
+import { isTauri } from "@/helpers/platform";
 
 const props = defineProps<{
   /** メニューバーの全サブメニューデータ */

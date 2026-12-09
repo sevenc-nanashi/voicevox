@@ -26,6 +26,11 @@ const normalTestPaths = ["../tests/unit/**/*.{test,spec}.ts"];
 
 const isElectron = process.env.VITE_TARGET === "electron";
 const isBrowser = process.env.VITE_TARGET === "browser";
+const isTauri = process.env.VITE_TARGET === "tauri";
+const welcomeHtmlPath = path.join(
+  import.meta.dirname,
+  "src/welcome/index.html",
+);
 const isProduction = process.env.NODE_ENV === "production";
 
 const ignorePaths = (paths: string[]) => paths.map((path) => `!${path}`);
@@ -91,15 +96,17 @@ export default defineConfig((options) => {
   return {
     root: path.join(import.meta.dirname, "src"),
     envDir: import.meta.dirname,
+    server: isTauri ? { port: 5173, strictPort: true } : undefined,
     build: {
       target: electronTargetVersion?.chrome,
-      outDir: path.join(import.meta.dirname, "dist"),
+      outDir: path.join(import.meta.dirname, isTauri ? "dist_tauri" : "dist"),
+      emptyOutDir: isTauri ? true : undefined,
       chunkSizeWarningLimit: 10000,
       sourcemap,
       rollupOptions: {
         input: {
           main: path.join(import.meta.dirname, "src/index.html"),
-          welcome: path.join(import.meta.dirname, "src/welcome/index.html"),
+          welcome: welcomeHtmlPath,
         },
       },
     },
@@ -161,12 +168,18 @@ export default defineConfig((options) => {
           ),
         ]),
       ],
-      isElectron &&
-        injectLoaderScriptPlugin(
-          "./backend/electron/renderer/backendApiLoader.ts",
-        ),
-      isBrowser &&
-        injectLoaderScriptPlugin("./backend/browser/backendApiLoader.ts"),
+      injectLoaderScriptPlugin({
+        main: isElectron
+          ? "./backend/electron/renderer/backendApiLoader.ts"
+          : isBrowser
+            ? "./backend/browser/backendApiLoader.ts"
+            : isTauri
+              ? "./backend/tauri/backendApiLoader.ts"
+              : undefined,
+        welcome: isTauri
+          ? "/backend/tauri/welcomeBackendApiLoader.ts"
+          : "/welcome/backend/apiLoader.ts",
+      }),
     ],
 
     test: {
@@ -333,12 +346,20 @@ const electronPreloadOptions = (
   }));
 
 /** バックエンドAPIをフロントエンドから実行するコードを注入する */
-const injectLoaderScriptPlugin = (scriptPath: string): Plugin => {
+const injectLoaderScriptPlugin = (scripts: {
+  main?: string;
+  welcome: string;
+}): Plugin => {
   return {
     name: "inject-loader-script",
     transformIndexHtml: {
       order: "pre",
-      handler: (html: string) => {
+      handler: (html, ctx) => {
+        const scriptPath =
+          path.normalize(ctx.filename) === welcomeHtmlPath
+            ? scripts.welcome
+            : scripts.main;
+        if (scriptPath == undefined) return html;
         return html.replace(
           "<!-- %LOADER_SCRIPT% -->",
           `<script type="module" src="${scriptPath}"></script>`,

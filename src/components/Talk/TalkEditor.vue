@@ -162,7 +162,7 @@ import {
   actionPostfixSelectNthCharacter,
   type HotkeyActionNameType,
 } from "@/domain/hotkeyAction";
-import { isElectron } from "@/helpers/platform";
+import { isDesktop } from "@/helpers/platform";
 import { dragAndDropReorder } from "@/helpers/reorderHelper";
 
 const props = defineProps<{
@@ -642,8 +642,8 @@ const loadDroppedFile = async (event: {
   if (!event.dataTransfer || event.dataTransfer.files.length === 0) return;
   const file = event.dataTransfer.files[0];
 
-  // electronの場合のみファイルパスを取得できる
-  const filePath = isElectron
+  // デスクトップ版でもネイティブのパスがなければFileを直接読み込む
+  const filePath = isDesktop
     ? await window.backend.getPathForFile(file)
     : undefined;
 

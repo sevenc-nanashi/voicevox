@@ -35,7 +35,7 @@ import { useMenuBarData as useSongMenuBarData } from "./Song/menuBarData";
 import { concatMenuBarData } from "./Menu/MenuBar/menuBarData";
 import { removeNullableAndBoolean } from "@/helpers/arrayHelper";
 import { useElectronMenuBarData } from "@/backend/electron/renderer/menuBarData";
-import { isElectron } from "@/helpers/platform";
+import { isDesktop } from "@/helpers/platform";
 import { setFontToCss, setThemeToCss } from "@/domain/dom";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
 import { useStore } from "@/store";
@@ -55,7 +55,7 @@ const subMenuData = computed(() =>
       commonMenuBarData,
       store.state.openedEditor === "talk" && talkMenuBarData,
       store.state.openedEditor === "song" && songMenuBarData,
-      isElectron && electronMenuBarData,
+      isDesktop && electronMenuBarData,
     ]),
   ),
 );

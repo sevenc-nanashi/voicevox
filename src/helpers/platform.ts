@@ -6,6 +6,8 @@ import { ExhaustiveError } from "@/type/utility";
  */
 export const isProduction = import.meta.env.MODE === "production";
 export const isElectron = import.meta.env.VITE_TARGET === "electron";
+export const isTauri = import.meta.env.VITE_TARGET === "tauri";
+export const isDesktop = isElectron || isTauri;
 export const isBrowser = import.meta.env.VITE_TARGET === "browser";
 export const isDevelopment = import.meta.env.DEV;
 export const isTest = import.meta.env.MODE === "test";

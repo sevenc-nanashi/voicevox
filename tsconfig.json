@@ -32,6 +32,7 @@
     "node_modules",
     "dist",
     "dist_electron",
+    "dist_tauri",
     "dist_preview",
     "storybook-static",
     "playwright-report",

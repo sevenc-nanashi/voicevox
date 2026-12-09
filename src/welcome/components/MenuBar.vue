@@ -1,16 +1,29 @@
 <template>
-  <QBar class="bg-background q-pa-none relative-position">
+  <QBar
+    class="bg-background q-pa-none relative-position"
+    data-tauri-drag-region
+  >
     <div
-      v-if="$q.platform.is.mac && !isFullscreen"
+      v-if="$q.platform.is.mac && !isTauri && !isFullscreen"
       class="mac-traffic-light-space"
     ></div>
-    <img v-else src="/icon.png" class="window-logo" alt="application logo" />
-    <QSpace />
-    <div class="window-title">
+    <img
+      v-else
+      src="/icon.png"
+      class="window-logo"
+      alt="application logo"
+      data-tauri-drag-region
+    />
+    <QSpace data-tauri-drag-region />
+    <div class="window-title" data-tauri-drag-region>
       {{ titleText }}
     </div>
-    <QSpace />
-    <WindowControls v-if="!$q.platform.is.mac" :isMaximized :isFullscreen />
+    <QSpace data-tauri-drag-region />
+    <WindowControls
+      v-if="!$q.platform.is.mac || isTauri"
+      :isMaximized
+      :isFullscreen
+    />
   </QBar>
 </template>
 
@@ -19,6 +32,7 @@ import { ref, computed, watch, onMounted } from "vue";
 import { useQuasar } from "quasar";
 import WindowControls from "./WindowControls.vue";
 import { getAppInfos } from "@/domain/appInfo";
+import { isTauri } from "@/helpers/platform";
 
 const $q = useQuasar();
 

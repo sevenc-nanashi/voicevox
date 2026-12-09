@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/3.0.0-alpha.6",
+  "productName": "VOICEVOX",
+  "identifier": "jp.hiroshiba.voicevox.tauri",
+  "build": {
+    "beforeDevCommand": "pnpm run tauri:vite",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../dist_tauri"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "VOICEVOX",
+        "decorations": false,
+        "dragDropEnabled": false,
+        "visible": false,
+        "minWidth": 320,
+        "create": false
+      },
+      {
+        "label": "welcome",
+        "title": "VOICEVOX - Welcome",
+        "url": "welcome/index.html",
+        "decorations": false,
+        "visible": false,
+        "minWidth": 320,
+        "create": false
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

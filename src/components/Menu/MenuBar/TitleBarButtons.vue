@@ -1,6 +1,6 @@
 <template>
   <QBadge
-    v-if="$q.platform.is.mac"
+    v-if="$q.platform.is.mac && !isTauri"
     transparent
     color="transparent"
     textColor="display"
@@ -78,7 +78,7 @@
       </QTooltip>
     </QBtn>
   </QBadge>
-  <MinMaxCloseButtons v-if="!$q.platform.is.mac" />
+  <MinMaxCloseButtons v-if="!$q.platform.is.mac || isTauri" />
 </template>
 
 <script setup lang="ts">
@@ -86,6 +86,7 @@ import { computed } from "vue";
 import { useQuasar } from "quasar";
 import MinMaxCloseButtons from "./MinMaxCloseButtons.vue";
 import { useStore } from "@/store";
+import { isTauri } from "@/helpers/platform";
 
 const $q = useQuasar();
 const store = useStore();

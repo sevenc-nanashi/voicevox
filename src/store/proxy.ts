@@ -5,7 +5,7 @@ import type {
   EditorAudioQuery,
 } from "./type";
 import { createEngineUrl } from "@/domain/url";
-import { isElectron, isProduction } from "@/helpers/platform";
+import { isDesktop, isProduction } from "@/helpers/platform";
 import {
   type IEngineConnectorFactory,
   OpenAPIEngineAndMockConnectorFactory,
@@ -77,7 +77,7 @@ export const convertAudioQueryFromEngineToEditor = (
 
 // 製品PC版は通常エンジンのみを、それ以外はモックエンジンも使えるようする
 const getConnectorFactory = () => {
-  if (isElectron && isProduction) {
+  if (isDesktop && isProduction) {
     return OpenAPIEngineConnectorFactory;
   }
   return OpenAPIEngineAndMockConnectorFactory;
