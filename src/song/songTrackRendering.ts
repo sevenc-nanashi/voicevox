@@ -4,6 +4,8 @@ import {
   applyPitchEdit,
   applyTensionEdit,
   applyVolumeEdit,
+  assignSeedingOffsets,
+  assignSeedingToPhonemes,
   calculatePhraseKey,
   toPhonemeTimings,
   toPhonemes,
@@ -654,6 +656,7 @@ const generateSingingPitchSource = (
   // phrase のデータを直接変更しないよう、作業用コピーを作る
   const clonedQuery = structuredClone(phrase.query);
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -665,6 +668,7 @@ const generateSingingPitchSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   return {
@@ -710,6 +714,7 @@ const generateSingingVolumeSource = (
 
   clonedQuery.f0 = clonedSingingPitch;
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -721,6 +726,7 @@ const generateSingingVolumeSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   applyPitchEdit(
@@ -785,6 +791,7 @@ const generateSingingVoiceSource = (
   clonedQuery.f0 = clonedSingingPitch;
   clonedQuery.volume = clonedSingingVolume;
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -796,6 +803,7 @@ const generateSingingVoiceSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   applyPitchEdit(
@@ -864,6 +872,8 @@ const generateQuery = async (
     querySource.maxNonPauseEndFrame,
   );
   query.phonemes = toPhonemes(phonemeTimings);
+
+  assignSeedingToPhonemes(query.phonemes, querySource.notes);
 
   return query;
 };
